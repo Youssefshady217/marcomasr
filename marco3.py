@@ -146,7 +146,7 @@ if uploaded_file:
                     self.set_font("Amiri", "B", 14)
                     self.cell(0, 10, reshape_arabic("صيدلية د/ ماركو عاطف"), ln=1, align="C")
                     self.set_font("Amiri", "", 11)
-                    self.cell(0, 10, reshape_arabic("م.ض: 303-411-082"), ln=1, align="C")
+                    self.cell(0, 10, reshape_arabic("م.ض: 082-411-303"), ln=1, align="C")
                     self.cell(0, 10, reshape_arabic("س.ت: 93274"), ln=1, align="C")
                     self.set_font("Amiri", "", 10)
                     self.cell(0, 10, reshape_arabic("العنوان: اسيوط - ش الجمهورية - 1 تقسيم الخياط"), ln=1, align="C")
