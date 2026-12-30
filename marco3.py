@@ -69,6 +69,7 @@ if uploaded_file:
             if match:
                 client_name = match.group(1).strip()
                 client_name = client_name[::-1]
+                client_name = client_name.replace("هللا", "الله")
 
 
         if "Member Of" in line:
@@ -108,18 +109,24 @@ if uploaded_file:
         df = df[df["Status"].str.contains("Approved", na=False)]
         df = df.fillna("")
         
-        df["Dis."] = df["Dis."].astype(str).str.replace("\n","").str.strip()
-        df["Cop."] = df["Cop."].astype(str).str.replace("\n","").str.strip()
-        df["Net"] = df["Net"].astype(str).str.replace("\n","").str.strip()
-        
+# تنظيف وتحويل الأسعار لأرقام
+        for col in ["Dis.", "Cop.", "Net"]:
+            df[col] = (
+            df[col].astype(str).str.replace(r"(?i)EGP", "", regex=True).str.replace(r"\s+", "", regex=True)
+              .str.replace(",", "", regex=False)
+              .str.strip())
 
-        df["اسم الصنف"] = df["Name"]
-        df["الكمية"] = df["Qty"]
-        df["سعر الوحدة"] = df["Unit"]
-        df[["Dis.","Cop.","Net"]] = df[["Dis.","Cop.","Net"]].apply(pd.to_numeric, errors="coerce")
-        df["سعر الكمية"] = (df["Dis."] + df["Cop."] + df["Net"]).round(2)
+            df[col] = pd.to_numeric(df[col], errors="coerce")
 
-        final_df = df[["اسم الصنف", "الكمية", "سعر الوحدة", "سعر الكمية"]]
+# تجهيز البيانات
+       df["اسم الصنف"] = df["Name"]
+       df["الكمية"] = df["Qty"]
+       df["سعر الوحدة"] = df["Unit"]
+
+# حساب سعر الكمية
+       df["سعر الكمية"] = (df["Dis."] + df["Cop."] + df["Net"]).round(2)
+       final_df = df[["اسم الصنف", "الكمية", "سعر الوحدة", "سعر الكمية"]]
+
         
 
 
