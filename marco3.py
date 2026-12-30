@@ -108,18 +108,30 @@ if uploaded_file:
         df = df.drop(index=range(0, header_row_index + 1)).reset_index(drop=True)
         df = df[df["Status"].str.contains("Approved", na=False)]
         df = df.fillna("")
-        
-# تنظيف وتحويل الأسعار لأرقام
+        # تنظيف وتحويل الأسعار لأرقام
         for col in ["Dis.", "Cop.", "Net"]:
             df[col] = (
-            df[col].astype(str).str.replace(r"(?i)EGP", "", regex=True).str.replace(r"\s+", "", regex=True)
-              .str.replace(",", "", regex=False)
-              .str.strip())
+                df[col]
+                .astype(str)
+                .str.replace(r"(?i)EGP", "", regex=True)
+                .str.replace(r"\s+", "", regex=True)
+                .str.replace(",", "", regex=False)
+                .str.strip()
+            )
+
             df[col] = pd.to_numeric(df[col], errors="coerce")
+
         # تجهيز البيانات
-       df["اسم الصنف"] = df["Name"]
-       df["الكمية"] = df["Qty"]
-       df["سعر الوحدة"] = df["Unit"]
+        df["اسم الصنف"] = df["Name"]
+        df["الكمية"] = df["Qty"]
+        df["سعر الوحدة"] = df["Unit"]
+
+        # حساب سعر الكمية
+        df["سعر الكمية"] = (
+            df["Dis."] + df["Cop."] + df["Net"]
+        ).round(2)
+
+        final_df = df[["اسم الصنف", "الكمية", "سعر الوحدة", "سعر الكمية"]]
 
 # حساب سعر الكمية
        df["سعر الكمية"] = (df["Dis."] + df["Cop."] + df["Net"]).round(2)
