@@ -102,7 +102,7 @@ if uploaded_file:
         if any("Qty" in str(cell) for cell in row):
             header_row_index = i
             break
-
+            
     if header_row_index is not None:
         df.columns = df.iloc[header_row_index]
         df = df.drop(index=range(0, header_row_index + 1)).reset_index(drop=True)
@@ -111,33 +111,15 @@ if uploaded_file:
        
         # تنظيف وتحويل الأسعار لأرقام
         for col in ["Dis.", "Cop.", "Net"]:
-            df[col] = (
-                df[col]
-                .astype(str)
-                .str.replace(r"(?i)EGP", "", regex=True)
-                .str.replace(r"\s+", "", regex=True)
-                .str.replace(",", "", regex=False)
-                .str.strip()
-            )
-
+            df[col] = (df[col].astype(str).str.replace(r"(?i)EGP", "", regex=True).str.replace(r"\s+", "", regex=True).str.replace(",", "", regex=False).str.strip())
             df[col] = pd.to_numeric(df[col], errors="coerce")
-
         # تجهيز البيانات
         df["اسم الصنف"] = df["Name"]
         df["الكمية"] = df["Qty"]
         df["سعر الوحدة"] = df["Unit"]
-
         # حساب سعر الكمية
-        df["سعر الكمية"] = (
-            df["Dis."] + df["Cop."] + df["Net"]
-        ).round(2)
-
+        df["سعر الكمية"] = (df["Dis."] + df["Cop."] + df["Net"] ).round(2)
         final_df = df[["اسم الصنف", "الكمية", "سعر الوحدة", "سعر الكمية"]]
-
-
-# حساب سعر الكمية
-       df["سعر الكمية"] = (df["Dis."] + df["Cop."] + df["Net"]).round(2)
-       final_df = df[["اسم الصنف", "الكمية", "سعر الوحدة", "سعر الكمية"]]
 
         st.success(f"✅ تم استخراج {len(final_df)} صنف معتمد")
         edited_df = st.data_editor(final_df, num_rows="dynamic", use_container_width=True)
