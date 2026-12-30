@@ -115,10 +115,8 @@ if uploaded_file:
             df[col].astype(str).str.replace(r"(?i)EGP", "", regex=True).str.replace(r"\s+", "", regex=True)
               .str.replace(",", "", regex=False)
               .str.strip())
-
             df[col] = pd.to_numeric(df[col], errors="coerce")
-
-# تجهيز البيانات
+        # تجهيز البيانات
        df["اسم الصنف"] = df["Name"]
        df["الكمية"] = df["Qty"]
        df["سعر الوحدة"] = df["Unit"]
@@ -126,9 +124,6 @@ if uploaded_file:
 # حساب سعر الكمية
        df["سعر الكمية"] = (df["Dis."] + df["Cop."] + df["Net"]).round(2)
        final_df = df[["اسم الصنف", "الكمية", "سعر الوحدة", "سعر الكمية"]]
-
-        
-
 
         st.success(f"✅ تم استخراج {len(final_df)} صنف معتمد")
         edited_df = st.data_editor(final_df, num_rows="dynamic", use_container_width=True)
